@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0](https://github.com/futo-org/squint/compare/v0.0.1...v0.1.0) (2026-12-04)
+
+
+### Features
+
+* **server:** report errors to sentry ([#6](https://github.com/futo-org/squint/issues/6)) ([09928f0](https://github.com/futo-org/squint/commit/09928f036cd9c8aa9af1ebd4f1043ed9b83bdbe8))
+
 ## 0.0.1 (2026-11-26)
 
 
