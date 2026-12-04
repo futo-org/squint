@@ -24,7 +24,7 @@ services:
         condition: service_completed_successfully
 
   database:
-    image: postgres:18
+    image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
     environment:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: squint
@@ -37,7 +37,7 @@ services:
       interval: 5s
 
   storage:
-    image: rustfs/rustfs:1.0.6
+    image: rustfs/rustfs:1.0.6@sha256:ee717072290bec9b11abfc0365f8310b00df1cd9b3639943edae47bdef05044a
     environment:
       RUSTFS_ACCESS_KEY: squint
       RUSTFS_SECRET_KEY: squint-secret
@@ -47,7 +47,7 @@ services:
       - storage:/data
 
   storage-bucket:
-    image: amazon/aws-cli:2.31.0
+    image: amazon/aws-cli:2.31.0@sha256:3b018ce74732c98acf6f1de59b3a89587cb7f9eb6ea0d1447d1779091b2bf057
     environment:
       AWS_ACCESS_KEY_ID: squint
       AWS_SECRET_ACCESS_KEY: squint-secret
