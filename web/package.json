@@ -27,7 +27,7 @@
     "vitest": "^5.0.0"
   },
   "dependencies": {
-    "@immich/ui": "^0.94.0",
+    "@immich/ui": "^0.96.0",
     "@futo-org/squint-sdk": "workspace:*",
     "@mdi/js": "^7.4.47",
     "socket.io-client": "^4.8.4"
