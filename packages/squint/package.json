@@ -45,7 +45,7 @@
   "devDependencies": {
     "@futo-org/squint-sdk": "workspace:*",
     "@playwright/test": "1.65.0",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/pngjs": "^6.0.5",
     "@typescript/native": "npm:typescript@^7.0.2",
     "publint": "^0.3.0",
