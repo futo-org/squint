@@ -37,7 +37,7 @@
     "kysely-postgres-js": "^5.0.0",
     "nestjs-kysely": "3.1.5",
     "openid-client": "^6.9.0",
-    "postgres": "3.4.9",
+    "postgres": "4.2.0",
     "reflect-metadata": "^0.2.0",
     "rxjs": "^7.8.1",
     "sirv": "^3.0.0",
