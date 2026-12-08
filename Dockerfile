@@ -1,4 +1,4 @@
-FROM node:26-bookworm-slim AS builder
+FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS builder
 
 ENV CI=1 \
   PNPM_HOME=/pnpm \
@@ -37,7 +37,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm --filter squint-web... in
 COPY web ./web/
 RUN pnpm --filter squint-web build
 
-FROM node:26-bookworm-slim
+FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c
 
 ARG BUILD_SOURCE_COMMIT=""
 ARG BUILD_DATE=""
