@@ -27,4 +27,4 @@ packageExtensions:
       tslib: '*'
 
 minimumReleaseAgeExclude:
-  - '@immich/ui@0.94.0'
+  - '@immich/*'
