@@ -47,7 +47,7 @@ services:
       - storage:/data
 
   storage-bucket:
-    image: amazon/aws-cli:2.43.1@sha256:2de590534d04800079d89d571cd7721f7e4b17112e8775e4f7f1fc68609de6cc
+    image: amazon/aws-cli:2.43.6@sha256:79f6b42c51f4a3666db5f387a68c997e68910d2f1224183381cf6f39e947bbb9
     environment:
       AWS_ACCESS_KEY_ID: squint
       AWS_SECRET_ACCESS_KEY: squint-secret
