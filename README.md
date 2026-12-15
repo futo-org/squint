@@ -85,8 +85,11 @@ import { screenshot } from '@futo-org/squint/playwright';
 test('home', async ({ page }, testInfo) => {
   await page.goto('/');
   await screenshot(page, testInfo, 'home');
+  await screenshot(page.getByTestId('example-card'), testInfo, 'home/example-card');
 });
 ```
+
+Pass a `Locator` instead of the page to capture one element.
 
 The theme comes from `colorScheme` (light when unset) and the viewport from `metadata.squint.viewport`, or the project name.
 
