@@ -101,7 +101,11 @@ describe(SquintReporter.name, () => {
 });
 
 describe('screenshot', () => {
-  const newPage = () => ({ screenshot: vi.fn().mockResolvedValue(Buffer.from('png')) });
+  const newPage = () => ({ goto: vi.fn(), screenshot: vi.fn().mockResolvedValue(Buffer.from('png')) });
+  const newLocator = (page: ReturnType<typeof newPage>) => ({
+    page: () => page,
+    screenshot: vi.fn().mockResolvedValue(Buffer.from('card-png')),
+  });
   const newTestInfo = (project: { name: string; use?: object; metadata?: object }) => ({
     project: { use: {}, metadata: {}, ...project },
     attach: vi.fn().mockResolvedValue(undefined),
@@ -120,5 +124,20 @@ describe('screenshot', () => {
 
     expect(page.screenshot).toHaveBeenCalledWith({ fullPage: true, animations: 'disabled' });
     expect(testInfo.attach).toHaveBeenCalledWith(attachment, { body: Buffer.from('png'), contentType: 'image/png' });
+  });
+
+  it('attaches only the locator element', async () => {
+    const page = newPage();
+    const locator = newLocator(page);
+    const testInfo = newTestInfo({ name: 'desktop' });
+
+    await screenshot(locator as never, testInfo as never, 'card');
+
+    expect(locator.screenshot).toHaveBeenCalledWith({ animations: 'disabled' });
+    expect(page.screenshot).not.toHaveBeenCalled();
+    expect(testInfo.attach).toHaveBeenCalledWith('squint:light:desktop:card', {
+      body: Buffer.from('card-png'),
+      contentType: 'image/png',
+    });
   });
 });

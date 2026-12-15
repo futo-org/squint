@@ -26,7 +26,10 @@ export const Constants = {
     OutputDir: 'squint-report',
     DefaultViewport: 'default',
     FileExtension: '.png',
-    ScreenshotOptions: { fullPage: true, animations: 'disabled' } as const,
+    ScreenshotOptions: {
+      Page: { fullPage: true, animations: 'disabled' },
+      Element: { animations: 'disabled' },
+    } as const,
   },
   Github: {
     PullRequestEvents: new Set(['pull_request', 'pull_request_target']),
