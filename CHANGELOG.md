@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/futo-org/squint/compare/v0.1.0...v0.2.0) (2026-12-15)
+
+
+### Features
+
+* **squint:** screenshot a locator ([#25](https://github.com/futo-org/squint/issues/25)) ([69832d0](https://github.com/futo-org/squint/commit/69832d0c6d9a7a53676b95f019ba3f71104b3500))
+
 ## [0.1.0](https://github.com/futo-org/squint/compare/v0.0.1...v0.1.0) (2026-12-04)
 
 
