@@ -147,6 +147,7 @@ export const signWebhook = (body: string, secret: string) =>
 export const newCiAuth = (overrides: Partial<CiAuthDto> = {}): CiAuthDto => ({
   repository: 'immich-app/static-pages',
   owner: 'immich-app',
+  event: 'push',
   ref: 'refs/heads/main',
   workflowRef: 'immich-app/static-pages/.github/workflows/squint.yml@refs/heads/main',
   ...overrides,

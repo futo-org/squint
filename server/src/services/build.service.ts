@@ -87,6 +87,10 @@ export class BuildService {
   }
 
   async create(auth: CiAuthDto, dto: BuildCreateDto): Promise<BuildResponseDto> {
+    if (dto.kind === BuildKind.Main && !this.isPushToMain(auth)) {
+      throw new ForbiddenException(Constants.Ci.MainRefusal);
+    }
+
     if (!this.canPublish(auth, dto.kind)) {
       throw new ForbiddenException();
     }
@@ -191,6 +195,10 @@ export class BuildService {
     const { screenshots: _screenshots, ...build } = await this.get(id);
 
     return build;
+  }
+
+  private isPushToMain({ event, ref }: CiAuthDto) {
+    return event === Constants.Ci.MainEvent && ref === Constants.Ci.MainRef;
   }
 
   private canPublish({ workflowRef }: CiAuthDto, kind: BuildKind) {

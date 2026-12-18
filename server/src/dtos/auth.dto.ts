@@ -20,6 +20,6 @@ export type LoginStateDto = z.infer<typeof LoginStateSchema>;
 
 export type AuthDto = { sessionId: string; user: UserResponseDto };
 
-export type CiAuthDto = { repository: string; owner: string; ref: string; workflowRef: string };
+export type CiAuthDto = { repository: string; owner: string; event: string; ref: string; workflowRef: string };
 
 export type AnyAuthDto = AuthDto | CiAuthDto;
