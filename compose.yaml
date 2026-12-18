@@ -5,6 +5,7 @@ services:
     build: .
     environment:
       SQUINT_ENV: development
+      SQUINT_DEV_LOGIN: ${SQUINT_DEV_LOGIN:-false}
       SQUINT_DB_URL: postgres://postgres:postgres@database:5432/squint
       SQUINT_S3_ENDPOINT: http://storage:9000
       SQUINT_S3_BUCKET: squint

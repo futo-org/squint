@@ -30,6 +30,7 @@ describe(ConfigRepository.name, () => {
       SQUINT_BUILD_DATE: undefined,
       SQUINT_CI_OWNERS: undefined,
       SQUINT_ENV: undefined,
+      SQUINT_DEV_LOGIN: undefined,
       ...required,
     });
   });
@@ -54,6 +55,7 @@ describe(ConfigRepository.name, () => {
         network: { trustedProxies: ['loopback', 'linklocal', 'uniquelocal'] },
         github: { owners: ['futo-org', 'immich-app'] },
         environment: SquintEnvironment.Production,
+        devLogin: false,
       });
     });
 
@@ -67,6 +69,18 @@ describe(ConfigRepository.name, () => {
       stubEnv({ SQUINT_ENV: 'staging' });
 
       expect(() => sut.getEnv()).toThrow('SQUINT_ENV');
+    });
+
+    it('enables the dev login in development', () => {
+      stubEnv({ SQUINT_ENV: 'development', SQUINT_DEV_LOGIN: 'true' });
+
+      expect(sut.getEnv().devLogin).toBe(true);
+    });
+
+    it.each([undefined, 'production', 'testing'])('refuses the dev login when SQUINT_ENV is %s', (environment) => {
+      stubEnv({ SQUINT_ENV: environment, SQUINT_DEV_LOGIN: 'true' });
+
+      expect(() => sut.getEnv()).toThrow(/Invalid environment variables[\s\S]*SQUINT_DEV_LOGIN/);
     });
 
     it('reads the owners allowed to publish', () => {

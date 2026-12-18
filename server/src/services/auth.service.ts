@@ -8,6 +8,9 @@ import { OAuthError, OAuthRepository } from 'src/repositories/oauth.repository.j
 import { SessionRepository } from 'src/repositories/session.repository.js';
 import { UserRepository } from 'src/repositories/user.repository.js';
 
+type LoginStart =
+  { url: string; loginState: LoginStateDto; token?: never } | { url: string; token: string; loginState?: never };
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -19,10 +22,17 @@ export class AuthService {
     private userRepository: UserRepository,
   ) {}
 
-  async startLogin({ origin, returnTo }: { origin: string; returnTo?: string }) {
+  async startLogin({ origin, returnTo }: { origin: string; returnTo?: string }): Promise<LoginStart> {
+    const returnUrl = this.getReturnUrl(origin, returnTo);
+    if (this.configRepository.getEnv().devLogin) {
+      const user = await this.userRepository.upsert({ ...Constants.DevLogin.User, updatedAt: new Date() });
+
+      return { url: returnUrl, token: await this.createSession(user.id) };
+    }
+
     const redirectUri = `${origin}${Constants.OAuth.CallbackPath}`;
     const { url, ...oauth } = await this.oauthRepository.authorize({ redirectUri });
-    const loginState: LoginStateDto = { ...oauth, returnTo: this.getReturnUrl(origin, returnTo) };
+    const loginState: LoginStateDto = { ...oauth, returnTo: returnUrl };
 
     return { url, loginState };
   }
@@ -40,24 +50,16 @@ export class AuthService {
       throw new ForbiddenException();
     }
 
-    const now = new Date();
     const user = await this.userRepository.upsert({
       oauthId: profile.sub,
       email: profile.email,
       name: profile.name,
       role,
       avatarUrl: profile.picture ?? null,
-      updatedAt: now,
+      updatedAt: new Date(),
     });
 
-    const token = this.cryptoRepository.randomToken();
-    await this.sessionRepository.create({
-      token: this.cryptoRepository.hashSha256(token),
-      userId: user.id,
-      expiresAt: new Date(now.getTime() + Constants.Session.MaxAgeSeconds * 1000),
-    });
-
-    return { token, returnTo };
+    return { token: await this.createSession(user.id), returnTo };
   }
 
   async authenticate(token?: string): Promise<AuthDto> {
@@ -91,6 +93,17 @@ export class AuthService {
       ref: claims.ref,
       workflowRef: claims.job_workflow_ref,
     };
+  }
+
+  private async createSession(userId: string) {
+    const token = this.cryptoRepository.randomToken();
+    await this.sessionRepository.create({
+      token: this.cryptoRepository.hashSha256(token),
+      userId,
+      expiresAt: new Date(Date.now() + Constants.Session.MaxAgeSeconds * 1000),
+    });
+
+    return token;
   }
 
   private async getCiClaims(token: string) {
