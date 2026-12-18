@@ -38,6 +38,7 @@ describe(BuildService.name, () => {
   const auth = newCiAuth();
   const otherRepository = newCiAuth({ repository: 'immich-app/immich' });
   const pullRequestWorkflow = newCiAuth({
+    event: 'pull_request',
     ref: 'refs/pull/7/merge',
     workflowRef: 'immich-app/static-pages/.github/workflows/squint.yml@refs/pull/7/merge',
   });
@@ -141,6 +142,23 @@ describe(BuildService.name, () => {
     it('rejects a main build from a workflow that is not on main', async () => {
       await expect(sut.create(pullRequestWorkflow, main)).rejects.toBeInstanceOf(ForbiddenException);
 
+      await expect(ctx.projectService.search({})).resolves.toEqual([]);
+    });
+
+    it('accepts a main build from a push to main', async () => {
+      const build = await sut.create(newCiAuth({ event: 'push', ref: 'refs/heads/main' }), main);
+
+      expect(build).toMatchObject({ kind: 'main', status: 'pending' });
+    });
+
+    it.each([
+      { event: 'workflow_run', ref: 'refs/heads/main' },
+      { event: 'pull_request_target', ref: 'refs/heads/main' },
+      { event: 'push', ref: 'refs/heads/feature' },
+    ])('rejects a main build from a $event on $ref', async ({ event, ref }) => {
+      const result = sut.create(newCiAuth({ event, ref }), main);
+
+      await expect(result).rejects.toThrow(new ForbiddenException('Main builds must come from a push to main'));
       await expect(ctx.projectService.search({})).resolves.toEqual([]);
     });
 

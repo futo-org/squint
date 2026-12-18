@@ -23,6 +23,7 @@ export const newGithubActions = async () => {
         sub: 'repo:immich-app/static-pages:ref:refs/heads/main',
         repository: 'immich-app/static-pages',
         repository_owner: 'immich-app',
+        event_name: 'push',
         ref: 'refs/heads/main',
         job_workflow_ref: 'immich-app/static-pages/.github/workflows/squint.yml@refs/heads/main',
         iat: now,

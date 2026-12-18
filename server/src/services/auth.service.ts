@@ -88,6 +88,7 @@ export class AuthService {
     return {
       repository: claims.repository,
       owner: claims.repository_owner,
+      event: claims.event_name,
       ref: claims.ref,
       workflowRef: claims.job_workflow_ref,
     };
