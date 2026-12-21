@@ -7,6 +7,7 @@ import { ConfigRepository } from 'src/repositories/config.repository.js';
 const CiClaimsSchema = z.object({
   repository: z.string(),
   repository_owner: z.string(),
+  event_name: z.string(),
   ref: z.string(),
   job_workflow_ref: z.string(),
 });

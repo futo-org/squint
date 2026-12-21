@@ -272,6 +272,7 @@ describe(AuthService.name, () => {
       await expect(result).resolves.toEqual({
         repository: 'immich-app/static-pages',
         owner: 'immich-app',
+        event: 'push',
         ref: 'refs/heads/main',
         workflowRef: 'immich-app/static-pages/.github/workflows/squint.yml@refs/heads/main',
       });

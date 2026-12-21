@@ -57,7 +57,10 @@ export const Constants = {
   },
   Ci: {
     Audience: 'squint.futo.org',
+    MainEvent: 'push',
+    MainRef: 'refs/heads/main',
     MainWorkflowSuffix: '@refs/heads/main',
+    MainRefusal: 'Main builds must come from a push to main',
     ReleaseWorkflowRef: /@refs\/tags\/[^@]+$/,
   },
   Blobs: {
