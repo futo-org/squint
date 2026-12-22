@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.3.0",
+    "date": "2026-12-22T14:48:58-05:00",
+    "notes": [
+      {
+        "kind": "feature",
+        "text": "Dev-only login (#28)"
+      },
+      {
+        "kind": "feature",
+        "text": "Publish pull request builds from workflow_run (#36)"
+      },
+      {
+        "kind": "fix",
+        "text": "Only accept main builds from a push to main (#27)"
+      }
+    ]
+  },
+  {
     "version": "0.2.0",
     "date": "2026-12-15T13:20:51-06:00",
     "notes": [

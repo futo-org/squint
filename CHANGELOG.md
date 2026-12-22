@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0](https://github.com/futo-org/squint/compare/v0.2.0...v0.3.0) (2026-12-22)
+
+
+### Features
+
+* **server:** dev-only login ([#28](https://github.com/futo-org/squint/issues/28)) ([d508ecc](https://github.com/futo-org/squint/commit/d508ecc56d71552385fbf7ab2556cf2175568f24))
+* **squint:** publish a pull request build from workflow_run ([1a36bca](https://github.com/futo-org/squint/commit/1a36bca456216bca48d7e53ddffc5ca7366c394b))
+* **squint:** publish pull request builds from workflow_run ([#36](https://github.com/futo-org/squint/issues/36)) ([1a36bca](https://github.com/futo-org/squint/commit/1a36bca456216bca48d7e53ddffc5ca7366c394b))
+
+
+### Bug Fixes
+
+* **server:** only accept main builds from a push to main ([#27](https://github.com/futo-org/squint/issues/27)) ([56b850e](https://github.com/futo-org/squint/commit/56b850e94509e9c51eb763b9f7eb288185bb34aa))
+
 ## [0.2.0](https://github.com/futo-org/squint/compare/v0.1.0...v0.2.0) (2026-12-15)
 
 
