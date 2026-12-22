@@ -13,7 +13,14 @@ import { PublishService } from './services/publish.service.js';
 const main = async () => {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { project: { type: 'string' }, release: { type: 'string' }, server: { type: 'string' } },
+    options: {
+      project: { type: 'string' },
+      release: { type: 'string' },
+      server: { type: 'string' },
+      'pull-request': { type: 'string' },
+      commit: { type: 'string' },
+      branch: { type: 'string' },
+    },
   });
   const [command, directory] = positionals;
   if (command !== 'publish' || !directory || !values.project) {
@@ -32,6 +39,9 @@ const main = async () => {
     directory,
     project: values.project,
     release: values.release,
+    pullRequest: values['pull-request'],
+    commit: values.commit,
+    branch: values.branch,
     server: values.server ?? process.env[Constants.Publish.ServerEnv] ?? Constants.Publish.DefaultServer,
   });
   const summary = Object.entries(counts).map(([status, count]) => `${count} ${status}`);
