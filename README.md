@@ -11,30 +11,34 @@ Visual regression review for screenshot tests, served at https://squint.futo.org
 ## Development
 
 ```
+cp .env.example .env                      # local storage settings and the dev login
 docker compose up database storage-bucket # Postgres on :5432, S3 storage on :9000
-pnpm --filter squint-server run start:dev # API on :3000
+pnpm --filter squint-server run start:dev # API on :3000, reads .env
 pnpm --filter squint-web run start        # web on :5173, proxies /api to :3000
 ```
 
+Open http://localhost:5173. With `SQUINT_DEV_LOGIN=true` you are signed in as a local approver without the identity provider. To sign in through the identity provider instead, set `SQUINT_DEV_LOGIN=false` and fill in the OAuth client.
+
 The API reads its settings from the environment and refuses to start when one is missing or invalid:
 
-| Variable                                                                     | Default                                                                 |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `SQUINT_ENV`                                                                 | `production`, or `development` or `testing`; tags reported errors       |
-| `SQUINT_DB_URL`                                                              | `postgres://postgres:postgres@localhost:5432/squint`                    |
-| `SQUINT_HOST`, `SQUINT_PORT`                                                 | all interfaces, `3000`                                                  |
-| `SQUINT_WEB_ROOT`                                                            | the web app's `build` folder                                            |
-| `SQUINT_TRUSTED_PROXIES`                                                     | `loopback,linklocal,uniquelocal`                                        |
-| `SQUINT_S3_BUCKET`, `SQUINT_S3_ACCESS_KEY_ID`, `SQUINT_S3_SECRET_ACCESS_KEY` | required, screenshots are stored in this bucket                         |
-| `SQUINT_S3_ENDPOINT`                                                         | none, set it for S3 compatible storage                                  |
-| `SQUINT_S3_REGION`                                                           | `us-east-1`                                                             |
-| `SQUINT_S3_FORCE_PATH_STYLE`                                                 | `false`                                                                 |
-| `SQUINT_OAUTH_ISSUER`                                                        | `https://auth.internal.futo.org`                                        |
-| `SQUINT_OAUTH_CLIENT_ID`, `SQUINT_OAUTH_CLIENT_SECRET`                       | none, the Squint Dev client is in 1Password                             |
-| `SQUINT_GITHUB_OIDC_ISSUER`                                                  | `https://token.actions.githubusercontent.com`                           |
-| `SQUINT_GITHUB_WEBHOOK_SECRET`                                               | none, every webhook delivery is refused without it                      |
-| `SQUINT_CI_OWNERS`                                                           | `futo-org,immich-app`, comma separated GitHub owners allowed to publish |
-| `SQUINT_SENTRY_DSN`                                                          | none, errors are reported to this Sentry/GlitchTip DSN when set         |
+| Variable                                                                     | Default                                                                          |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `SQUINT_ENV`                                                                 | `production`, or `development` or `testing`; tags reported errors                |
+| `SQUINT_DB_URL`                                                              | `postgres://postgres:postgres@localhost:5432/squint`                             |
+| `SQUINT_HOST`, `SQUINT_PORT`                                                 | all interfaces, `3000`                                                           |
+| `SQUINT_WEB_ROOT`                                                            | the web app's `build` folder                                                     |
+| `SQUINT_TRUSTED_PROXIES`                                                     | `loopback,linklocal,uniquelocal`                                                 |
+| `SQUINT_S3_BUCKET`, `SQUINT_S3_ACCESS_KEY_ID`, `SQUINT_S3_SECRET_ACCESS_KEY` | required, screenshots are stored in this bucket                                  |
+| `SQUINT_S3_ENDPOINT`                                                         | none, set it for S3 compatible storage                                           |
+| `SQUINT_S3_REGION`                                                           | `us-east-1`                                                                      |
+| `SQUINT_S3_FORCE_PATH_STYLE`                                                 | `false`                                                                          |
+| `SQUINT_OAUTH_ISSUER`                                                        | `https://auth.internal.futo.org`                                                 |
+| `SQUINT_OAUTH_CLIENT_ID`, `SQUINT_OAUTH_CLIENT_SECRET`                       | none, the Squint Dev client is in 1Password                                      |
+| `SQUINT_GITHUB_OIDC_ISSUER`                                                  | `https://token.actions.githubusercontent.com`                                    |
+| `SQUINT_GITHUB_WEBHOOK_SECRET`                                               | none, every webhook delivery is refused without it                               |
+| `SQUINT_CI_OWNERS`                                                           | `futo-org,immich-app`, comma separated GitHub owners allowed to publish          |
+| `SQUINT_SENTRY_DSN`                                                          | none, errors are reported to this Sentry/GlitchTip DSN when set                  |
+| `SQUINT_DEV_LOGIN`                                                           | `false`, signs in a local approver; refused unless `SQUINT_ENV` is `development` |
 
 ## Database
 

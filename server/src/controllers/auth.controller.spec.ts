@@ -82,6 +82,18 @@ describe(AuthController.name, () => {
       expect(service.startLogin).toHaveBeenCalledWith({ origin: 'https://squint.futo.org', returnTo: undefined });
     });
 
+    it('signs in without the identity provider when the dev login is on', async () => {
+      service.startLogin.mockResolvedValue({ url: 'https://squint.futo.org/builds', token: 'session-token' });
+
+      const response = await request(ctx.getHttpServer()).get('/api/auth/login');
+
+      const cookies = getSetCookies(response);
+      expect(response.status).toBe(302);
+      expect(response.headers.location).toBe('https://squint.futo.org/builds');
+      expect(cookies.squint_access_token.value).toBe('session-token');
+      expect(cookies.squint_oauth_state).toBeUndefined();
+    });
+
     it('keeps the login state in an http only cookie', async () => {
       vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-01T00:00:00Z') });
       service.startLogin.mockResolvedValue({ url: 'https://idp.test/oauth/v2/authorize?state=state-1', loginState });

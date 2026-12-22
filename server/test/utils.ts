@@ -55,6 +55,7 @@ export const newEnv = (overrides: Partial<EnvData> = {}): EnvData => ({
   network: { trustedProxies: ['loopback'] },
   oauth: { issuer: ISSUER, clientId: CLIENT_ID, clientSecret: CLIENT_SECRET },
   github: { oidcIssuer: GITHUB_ISSUER, webhookSecret: WEBHOOK_SECRET, owners: ['immich-app'] },
+  devLogin: false,
   ...overrides,
 });
 

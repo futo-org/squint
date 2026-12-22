@@ -117,6 +117,15 @@ export const Constants = {
       { claim: 'squint-viewer', role: UserRole.Viewer },
     ],
   },
+  DevLogin: {
+    User: {
+      oauthId: 'squint-dev-login',
+      email: 'dev@squint.localhost',
+      name: 'Local Approver',
+      role: UserRole.Approver,
+      avatarUrl: null,
+    },
+  },
   Web: {
     ImmutablePath: '/_app/immutable',
     ImmutableCacheControl: 'public,max-age=31536000,immutable',

@@ -28,8 +28,17 @@ describe(AuthService.name, () => {
 
   type Grant = Parameters<IdentityProvider['authorize']>[2];
 
+  const startOAuthLogin = async (returnTo?: string) => {
+    const { url, loginState } = await sut.startLogin({ origin: ORIGIN, returnTo });
+    if (!loginState) {
+      throw new Error('Expected a login through the identity provider');
+    }
+
+    return { url, loginState };
+  };
+
   const authorize = async (profile: IdentityProfile, grant: Grant = {}) => {
-    const { url, loginState } = await sut.startLogin({ origin: ORIGIN });
+    const { url, loginState } = await startOAuthLogin();
     const { code, state } = idp.authorize(url, profile, grant);
 
     return { code, state, loginState, url: newCallbackUrl(code, state) };
@@ -69,7 +78,7 @@ describe(AuthService.name, () => {
     });
 
     it('remembers the page that started the login', async () => {
-      const { loginState } = await sut.startLogin({ origin: ORIGIN, returnTo: '/builds?page=2' });
+      const { loginState } = await startOAuthLogin('/builds?page=2');
 
       expect(loginState.returnTo).toBe('https://squint.futo.org/builds?page=2');
     });
@@ -77,11 +86,38 @@ describe(AuthService.name, () => {
     it.each(['https://evil.test/', '//evil.test', String.raw`/\evil.test`, '/.//evil.test'])(
       'does not return to another site (%s)',
       async (returnTo) => {
-        const { loginState } = await sut.startLogin({ origin: ORIGIN, returnTo });
+        const { loginState } = await startOAuthLogin(returnTo);
 
         expect(new URL(loginState.returnTo).origin).toBe('https://squint.futo.org');
       },
     );
+  });
+
+  describe('startLogin with the dev login', () => {
+    beforeEach(async () => {
+      ctx = await newMediumContext(db, { devLogin: true });
+      sut = ctx.authService;
+    });
+
+    it('signs a local approver in without the identity provider', async () => {
+      const { url, token } = await sut.startLogin({ origin: ORIGIN, returnTo: '/builds?page=2' });
+
+      expect(url).toBe('https://squint.futo.org/builds?page=2');
+      await expect(sut.authenticate(token)).resolves.toMatchObject({
+        user: { email: 'dev@squint.localhost', name: 'Local Approver', role: 'approver' },
+      });
+    });
+
+    it('signs the same local approver in every time', async () => {
+      const first = await sut.startLogin({ origin: ORIGIN });
+      const second = await sut.startLogin({ origin: ORIGIN });
+
+      const [{ user: firstUser }, { user: secondUser }] = await Promise.all([
+        sut.authenticate(first.token),
+        sut.authenticate(second.token),
+      ]);
+      expect(secondUser.id).toBe(firstUser.id);
+    });
   });
 
   describe('finishLogin', () => {

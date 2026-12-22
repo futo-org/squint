@@ -17,10 +17,18 @@ export class AuthController {
   @Authenticated({ public: true })
   @ApiExcludeEndpoint()
   async startLogin(@Req() request: Request, @Res() response: Response, @Query() dto: LoginQueryDto): Promise<void> {
-    const { url, loginState } = await this.service.startLogin({ origin: getOrigin(request), returnTo: dto.returnTo });
-    const { Name, Options } = Constants.Cookies.OAuthState;
+    const { url, loginState, token } = await this.service.startLogin({
+      origin: getOrigin(request),
+      returnTo: dto.returnTo,
+    });
+    const { OAuthState, Session } = Constants.Cookies;
 
-    response.cookie(Name, loginState, Options).redirect(url);
+    if (token) {
+      response.cookie(Session.Name, token, Session.Options).redirect(url);
+      return;
+    }
+
+    response.cookie(OAuthState.Name, loginState, OAuthState.Options).redirect(url);
   }
 
   @Get('callback')
