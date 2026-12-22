@@ -143,6 +143,79 @@ describe(PublishService.name, () => {
       });
     });
 
+    it('publishes a pull request build from the flags over the env', async () => {
+      github.getEnv.mockReturnValue({ ...pushEnv, eventName: 'workflow_run' });
+
+      await newSut().publish({
+        directory,
+        project: 'web',
+        server: 'https://squint.example/api',
+        pullRequest: '42',
+        commit: headSha,
+        branch: 'feat/button',
+      });
+
+      expect(github.readEvent).not.toHaveBeenCalled();
+      expect(api.createBuild).toHaveBeenCalledWith({
+        project: 'web',
+        kind: BuildKind.PullRequest,
+        branch: 'feat/button',
+        commit: headSha,
+        pullRequestNumber: 42,
+      });
+    });
+
+    it('fails on a workflow_run event without the pull request flags', async () => {
+      github.getEnv.mockReturnValue({ ...pushEnv, eventName: 'workflow_run' });
+
+      const promise = newSut().publish({ directory, project: 'web', server: 'https://squint.example/api' });
+
+      await expect(promise).rejects.toThrow(
+        new SquintError('A workflow_run event needs --pull-request, --commit and --branch'),
+      );
+      expect(api.createBuild).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      { pullRequest: '42', commit: headSha },
+      { pullRequest: '42', branch: 'feat/button' },
+      { commit: headSha, branch: 'feat/button' },
+    ])('fails when only some pull request flags are given: %o', async (flags) => {
+      const promise = newSut().publish({ directory, project: 'web', server: 'https://squint.example/api', ...flags });
+
+      await expect(promise).rejects.toThrow(new SquintError('--pull-request, --commit and --branch go together'));
+      expect(api.createBuild).not.toHaveBeenCalled();
+    });
+
+    it.each(['0', '-1', '4.2', 'abc'])('fails when the pull request number is %s', async (pullRequest) => {
+      const promise = newSut().publish({
+        directory,
+        project: 'web',
+        server: 'https://squint.example/api',
+        pullRequest,
+        commit: headSha,
+        branch: 'feat/button',
+      });
+
+      await expect(promise).rejects.toThrow(new SquintError(`Invalid pull request number: ${pullRequest}`));
+      expect(api.createBuild).not.toHaveBeenCalled();
+    });
+
+    it('fails when a release is combined with the pull request flags', async () => {
+      const promise = newSut().publish({
+        directory,
+        project: 'web',
+        server: 'https://squint.example/api',
+        release: 'v1.2.0',
+        pullRequest: '42',
+        commit: headSha,
+        branch: 'feat/button',
+      });
+
+      await expect(promise).rejects.toThrow(new SquintError('--release cannot be combined with --pull-request'));
+      expect(api.createBuild).not.toHaveBeenCalled();
+    });
+
     it('publishes a release build when a release is named', async () => {
       github.getEnv.mockReturnValue({ ...pushEnv, ref: 'refs/tags/v1.2.0', refName: 'v1.2.0' });
 

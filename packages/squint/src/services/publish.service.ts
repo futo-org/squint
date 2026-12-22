@@ -17,7 +17,18 @@ import type { PngRepository } from '../repositories/png.repository.js';
 import type { StorageRepository } from '../repositories/storage.repository.js';
 import type { DiffService } from './diff.service.js';
 
-export type PublishOptions = { directory: string; project: string; release?: string; server: string };
+export type PublishOptions = {
+  directory: string;
+  project: string;
+  release?: string;
+  server: string;
+  pullRequest?: string;
+  commit?: string;
+  branch?: string;
+};
+
+type PullRequestFlags = Pick<PublishOptions, 'pullRequest' | 'commit' | 'branch'>;
+type BuildSource = Omit<BuildCreateDto, 'project'>;
 
 type LocalScreenshot = { screenshot: Screenshot; path: string };
 
@@ -30,10 +41,10 @@ export class PublishService {
     private diffService: DiffService,
   ) {}
 
-  async publish({ directory, project, release, server }: PublishOptions) {
+  async publish({ directory, project, release, server, ...flags }: PublishOptions) {
     const screenshots = await this.getScreenshots(directory);
     const env = this.githubRepository.getEnv();
-    const source = await this.getSource(env, release);
+    const source = await this.getSource(env, release, flags);
     const token = await this.getToken(env);
 
     this.apiRepository.connect(server, token);
@@ -87,7 +98,20 @@ export class PublishService {
     return manifest;
   }
 
-  private async getSource(env: GithubEnv, release?: string): Promise<Omit<BuildCreateDto, 'project'>> {
+  private async getSource(env: GithubEnv, release: string | undefined, flags: PullRequestFlags): Promise<BuildSource> {
+    const pullRequest = getPullRequestFlags(flags);
+    if (pullRequest && release) {
+      throw new SquintError('--release cannot be combined with --pull-request');
+    }
+
+    if (pullRequest) {
+      return pullRequest;
+    }
+
+    if (env.eventName === Constants.Github.WorkflowRunEvent) {
+      throw new SquintError('A workflow_run event needs --pull-request, --commit and --branch');
+    }
+
     const commit = requireEnv(env.sha, 'GITHUB_SHA');
     if (release) {
       return { kind: BuildKind.Release, branch: requireEnv(env.refName, 'GITHUB_REF_NAME'), commit, release };
@@ -199,6 +223,23 @@ const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('h
 
 const getKey = ({ name, theme, viewport }: { name: string; theme: string; viewport: string }) =>
   JSON.stringify([name, theme, viewport]);
+
+const getPullRequestFlags = ({ pullRequest, commit, branch }: PullRequestFlags): BuildSource | undefined => {
+  if (!pullRequest && !commit && !branch) {
+    return;
+  }
+
+  if (!pullRequest || !commit || !branch) {
+    throw new SquintError('--pull-request, --commit and --branch go together');
+  }
+
+  const pullRequestNumber = Number(pullRequest);
+  if (!Number.isSafeInteger(pullRequestNumber) || pullRequestNumber < 1) {
+    throw new SquintError(`Invalid pull request number: ${pullRequest}`);
+  }
+
+  return { kind: BuildKind.PullRequest, branch, commit, pullRequestNumber };
+};
 
 const requireEnv = (value: string | undefined, name: string) => {
   if (!value) {

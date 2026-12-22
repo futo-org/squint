@@ -117,6 +117,39 @@ jobs:
       - run: npx squint publish squint-report --project web --release ${{ github.ref_name }}
 ```
 
+A pull request from a fork gets no `id-token: write`, so publish its screenshots from a `workflow_run` job that runs after the pull request workflow, and name the pull request with `--pull-request`, `--commit` and `--branch`. The three flags go together and override what the CLI reads from the GitHub environment. A `workflow_run` job without them is refused, so it can never publish a main build:
+
+```yaml
+on:
+  workflow_run:
+    workflows: [test]
+    types: [completed]
+
+jobs:
+  squint:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pull-requests: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: squint-report
+          path: squint-report
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - run: |
+          number=$(gh pr list --repo "$REPO" --search "$COMMIT" --state open --json number --jq '.[0].number')
+          npx @futo-org/squint publish squint-report --project web --pull-request "$number" --commit "$COMMIT" --branch "$BRANCH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+```
+
 `--server` (or `SQUINT_SERVER`) points the CLI at another server; the default is `https://squint.futo.org/api`.
 
 ## Trash

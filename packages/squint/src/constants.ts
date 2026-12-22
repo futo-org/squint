@@ -17,7 +17,8 @@ export const Constants = {
     TempPrefix: 'squint-publish-',
   },
   Cli: {
-    Usage: 'Usage: squint publish <dir> --project <slug> [--release <name>] [--server <url>]',
+    Usage:
+      'Usage: squint publish <dir> --project <slug> [--release <name>] [--pull-request <n> --commit <sha> --branch <ref>] [--server <url>]',
   },
   Playwright: {
     AttachmentPrefix: 'squint',
@@ -33,6 +34,7 @@ export const Constants = {
   },
   Github: {
     PullRequestEvents: new Set(['pull_request', 'pull_request_target']),
+    WorkflowRunEvent: 'workflow_run',
     PullRequestRef: /^refs\/pull\/(\d+)\/merge$/,
   },
 };
